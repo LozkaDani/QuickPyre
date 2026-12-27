@@ -13,7 +13,7 @@ A step-by-step guide to get the environment running:
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/LozkaDani/QuickPyre.git
    ```
 2. Go to the project directory:
    ```bash

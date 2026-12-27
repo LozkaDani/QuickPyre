@@ -9,7 +9,7 @@ import subprocess
 from utils import write_file, colors, autostart
 from users import User
 from commands import echo, clear, chost, cd, cat, help, time, date, shutdown, ls, calendar, pwd, whoami, version, rm, touch, history, clear_history, quick, su, exec_app, run_app
-
+root_path = Path(__file__).resolve().parent.parent
 class Kernel:
     def __init__(self):
         self.core_path = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +17,7 @@ class Kernel:
         self.hostname = self._load_hostname()
         self.kernel_vers = "QuickKernel v. 3.0"
         self.usr_now = None
-        self.history_path = os.path.join(os.path.dirname(__file__), "../config/history.quickhist")
+        self.history_path = os.path.join(root_path, "config", "history.quickhist")
     
     def autostart_after_login(self):
         """Просто запускаем все файлы, прописанные в .kvalxarc(home/username/)"""
@@ -25,31 +25,18 @@ class Kernel:
 
     def _load_hostname(self):
         """Загружаем хостнейм, чтобы изменять или просто показывать его в консоли в будущем."""
-        cur_dir = Path.cwd()
-        while cur_dir:
-            for file in cur_dir.rglob("config/hostname.quick"):
-                if file.exists():
-                    with open(file, "r") as f:
-                        hostname = f.readline().strip()
-                        #print(hostname)
-                    return hostname
-            if cur_dir == "QuickPyre":
-                break
-
-            if cur_dir.parent == cur_dir:
-                break
-            cur_dir = cur_dir.parent
-        print("ERROR: No hostname.quick file. Can't save hostname...")      
-                
-    def load_program_aliases(self):
-        """загрузка алиасов для программ, пока не используется"""
-        kernel_path = os.path.abspath(__file__)
-        apps_dir_path = Path(os.path.join(kernel_path, "../apps/"))
-        all_programs = apps_dir_path.iterdir()
+        host_dir = os.path.join(root_path, "config/hostname.quick")
+        if not os.path.exists(host_dir):
+            print("ERROR: No hostname.quick file. Can't load hostname...")
+            return "QuickPyre"
+        else:
+            with open(host_dir, "r", encoding="utf-8") as f:
+                hostname = f.readline().strip()
+                return hostname
     
     def _load_version(self, core_path):
         """Загружаем версию системы(?)"""
-        configs_path = os.path.join(core_path, "../config/version.quick")
+        configs_path = os.path.join(root_path / "config" / "version.quick")
         with open(configs_path, "r") as f:
             version = f.readline().strip()
         return version
@@ -90,13 +77,13 @@ class Kernel:
         if cmd == "shutdown":
             shutdown.shutdown_cmd()
         elif cmd == "quick":
-            manager = quick.QuickManager(os.path.join(os.path.abspath(os.path.dirname(__file__)), "../apps/"), self.usr_now)
+            manager = quick.QuickManager((root_path / "apps"), self.usr_now)
             #print(os.path.join(os.path.abspath(os.path.dirname(__file__))), "/../apps/")
             if "-S" in flags:
                 manager.download_required_files(" ".join(args))
             elif "-R" in flags:
                 manager.remove_files(" ".join(args))
-            elif "-s" or "--search" in flags:
+            elif "-s" in flags or "--search" in flags:
                 manager.display_apps_info()
             
             else:
@@ -146,7 +133,7 @@ class Kernel:
             self.usr_now = su.su_cmd(args, User, self.usr_now)
         else:
             """Если не ввод не команда - проверяем, программа это или нет."""
-            if Path(os.path.join(os.path.dirname(os.path.abspath(__file__))), f"../apps/{cmd}.py").exists():
+            if (root_path / "apps" / f"{cmd}.py").exists():
                 try:
                     run_app.run_app(self.usr_now, cmd)
                 except Exception as e:

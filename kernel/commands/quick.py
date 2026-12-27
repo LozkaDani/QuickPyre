@@ -8,7 +8,8 @@ import json
 class QuickManager:
     def __init__(self, path_to_apps_dir, usr_now):
         self.usr_now = usr_now
-        self.path_to_apps_dir = path_to_apps_dir
+        self.path_to_apps_dir = Path(path_to_apps_dir).resolve()
+        self.home_dir = self.path_to_apps_dir.parent / "home"
 
     def download_file(self, url, destination):
         try:
@@ -27,13 +28,9 @@ class QuickManager:
             print(f"Error: {e}")
             return False
 
-    def find_apps_dir(self):
-        current_dir = Path(".")
 
     def download_required_files(self, app_for_install):
-        apps_dir = self.find_apps_dir()
         apps = self.list_apps("apps")
-        current_dir = Path(".")
         #github repo base url
         base_url = "https://raw.githubusercontent.com/LozkaDani/QuickPyre-quick-apps/main/"
         
@@ -43,7 +40,7 @@ class QuickManager:
             files_to_download = [
                 {
                     "url": base_url + f"apps/{app_for_install}.py",
-                    "destination": os.path.join(current_dir, f"../apps/{app_for_install}.py"),
+                    "destination": self.path_to_apps_dir / f"{app_for_install}.py",
                     "name": f"{app_for_install}"
                 }
             ]
@@ -64,44 +61,34 @@ class QuickManager:
                     return
             if self.download_file(file_info["url"], file_info["destination"]):
                 print(f"Successfully downloaded: {file_info['name']}")
+                downloaded_count += 1
                 # with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"../../home/{self.usr_now}/.program_aliases"), "a+") as f:
                 #     lines = f.readlines()
                 #     print(lines)
                 #     if not f"programm_alias={file_info["name"]}" in lines:
                 #         f.write(f"\nprogramm_alias={file_info["name"]}")
-                alias_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"../../home/{self.usr_now}/.program_aliases")
-                with open(alias_file, "r") as f:
+                alias_file = self.home_dir / self.usr_now / ".program_aliases"
+                with open(alias_file, "r", encoding="utf-8") as f:
                     aliases = f.readlines()
                 new_alias = f'programm_alias={file_info["name"]}\n'
                 #print(aliases)
                 #print(new_alias)
                 if not new_alias in aliases:
-                    with open(alias_file, "a") as f:
-                        f.write(new_alias + "\n")
+                    with open(alias_file, "a", encoding="utf-8") as f:
+                        f.write(new_alias)
             else:
                 print(f"Failed to download: {file_info['name']}")
         
         return downloaded_count == total_files
     
     def remove_files(self, app_for_rem):
-        apps_dir = self.find_apps_dir()
-        #apps = self.list_apps("apps")
-        current_dir = Path(".")
-        
-        #files = [app["name"] for app in apps if app["type"] == "file"]
-
         #if app_for_rem in files:
         files_to_remove = [
            {
-               "destination": os.path.join(current_dir, f"../apps/{app_for_rem}.py"),
+               "destination": self.path_to_apps_dir / f"{app_for_rem}.py",
                 "name": f"{app_for_rem}"
            }
         ]
-        #else:
-            #print(f"quick: error: target not found: {app_for_rem}")
-            #print(apps)
-            #return
-        #remove
         for i, file_info in enumerate(files_to_remove):
             if Path(file_info["destination"]).exists():
                 confirm = input("Are you sure? [Y/n]: ")
@@ -110,23 +97,20 @@ class QuickManager:
                 else:
                     return
             else:
-                print(f"quick: package {file_info["name"]} not finded.")
-        alias_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"../../home/{self.usr_now}/.program_aliases")
-        with open(alias_file, "r+") as f:
-            new_aliases = []
+                print(f"quick: package {file_info["name"]} not found.")
+                return
+        alias_file = self.home_dir / self.usr_now / ".program_aliases"
+        with open(alias_file, "r", encoding="utf-8") as f:
             aliases = f.readlines()
-            rem_alias = f'programm_alias={file_info["name"]}\n'
-            #print(aliases)
-            #print(rem_alias)
-            if rem_alias in aliases:
-                for line in aliases:
-                    if not rem_alias == line:
-                        new_aliases.append(line)
-                #print(new_aliases)
-                #print(rem_alias)
-            if new_aliases != []:
-                f.write(" ".join(new_aliases))
-                os.remove(file_info["destination"])
+
+        rem_alias = f'programm_alias={file_info["name"]}\n'
+        new_aliases = [line for line in aliases if line != rem_alias]
+
+        with open(alias_file, "w", encoding="utf-8") as f:
+            f.writelines(new_aliases)
+
+        os.remove(file_info["destination"])
+
                     
 
     def list_apps(self, path):
@@ -157,7 +141,6 @@ class QuickManager:
     def display_apps_info(self):
         "Отображает информацию о всех доступных приложениях"
         apps = self.list_apps("apps")
-        #system = self.list_apps("system")
         
         print(f"{len(apps)} apps found:")
         print("-" * 50)

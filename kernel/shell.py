@@ -109,10 +109,11 @@ kernel.save_cmd_history(f"User {usr_now} has logged in successfully.")
 
 while True:
     try:
+        cwd = str(os.getcwd())
+        path = cwd.split("QuickPyre", 1)[1] if "QuickPyre" in cwd else cwd
+        if path == "":
+            path = "/"
         if os.name != "nt":
-            _, path = str(os.getcwd()).split("QuickPyre", 1)
-            if path == "":
-                path = "/"
             color_usr = f"{Colors.GREEN}{usr_now}{Colors.END}"   #разукрашиваем юзернейм и хостнейм
             color_host = f"{Colors.BLUE}{hostname}{Colors.END}"
             cmd = input(f"{color_usr}@{color_host} {path}: ")

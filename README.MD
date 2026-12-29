@@ -1,51 +1,50 @@
 ## Hello!
-Hello! My name is Danila, and I am the creator of this very bad pseudo Python OS.
+Hi! I'm Danila, the developer behind this Python pseudo-OS.
 
-# Release 3.1 "Holy Bug Destroy"!
+# Release 3.2 "QuickDE Update"
 
 ### Prerequisites
 
-* `Only standard Python libraries (tk, os, pathlib, etc.)`
+* `Standard Python libraries (tkinter, os, pathlib, subprocess, json, etc.)`
+* `Pillow (optional)` — the very first third-party dependency added in a year of development! Used strictly for smooth desktop wallpaper scaling in `QuickDE`. Everything still works out of the box without it (falling back to native `tk.PhotoImage`).
 
 ### Installation
 
-A step-by-step guide to get the environment running:
+Follow these steps to run QuickPyre locally:
 
-1. Clone the repo:
+1. Clone the repository:
    ```bash
    git clone https://github.com
    ```
-2. Go to the project directory:
+2. Open the project folder:
    ```bash
    cd QuickPyre
    ```
-3. Run `shell.py` (works from the root folder or inside `kernel/`):
+3. Start the shell (works from any directory):
    ```bash
    python kernel/shell.py
    ```
 
 ### ChangeLog
-Full changelog for **Release 3.1 "Holy Bug Destroy"**:
+What's new in **Release 3.2 "QuickDE Update"**:
 
-**Fixed & Improved:**
-- **Directory-independent startup (`users.py`, `kernel.py`, `quick.py`):** Migrated all paths for config files (`hostname.quick`, `version.quick`, `history.quickhist`), user database (`usrs.json`), `apps/`, and `home/` to `pathlib.Path(__file__).resolve().parent`. The OS can now be launched from any working directory without `FileNotFoundError`.
-- **User Management (`kernel/users.py`):**
-  - Added automatic creation of `kernel/usrs/` and `home/<username>/` directories during user registration.
-  - Fixed missing `return True` on successful registration and removed redundant file reads on empty user databases during login.
-  - Standardized the superuser permission key (`is_root` with backward compatibility for legacy `isroot`).
-- **Kernel (`kernel/kernel.py`):**
-  - Replaced slow recursive `rglob` filesystem scanning in `_load_hostname()` with a direct path lookup and a safe `"QuickPyre"` fallback.
-  - Fixed a boolean logic bug (`elif "-s" or "--search" in flags:`) that caused any unknown flag to trigger package search.
-  - Removed unused dead code (`load_program_aliases()`).
-- **Package Manager (`kernel/commands/quick.py`):**
-  - Fixed package removal (`quick -R`): replaced broken `"r+"` file rewriting with separate `"r"` and `"w"` operations, ensuring the last remaining package in `.program_aliases` is properly removed from disk.
-  - Fixed `downloaded_count` tracking and duplicate blank lines when writing aliases in `quick -S`.
-  - Removed the empty `find_apps_dir()` method.
-- **Shell (`kernel/shell.py`):**
-  - Added safe prompt path handling when navigating outside the `QuickPyre` root directory and fixed `path` variable scoping for Windows.
+**New Features & Improvements:**
+- **QuickDE Desktop Environment (`apps/quickde.py`):**
+  - **Built-in Calculator:** Added a compact, Catppuccin-styled Calculator window accessible directly from the `Pyre` start menu (`calc_open_close`), supporting basic arithmetic with input validation.
+  - **Live User & Wallpaper Sync:** Switching users via `su` inside the embedded DE terminal now automatically updates the `user@hostname` taskbar badge and reloads that user's desktop wallpaper on the fly. *(Note: the active wallpaper filename config at `config/wallpaper.quick` is currently shared across all users, while the image files themselves are loaded from each user's `home/<username>/wallpapers/` directory.)*
+  - **Optional Pillow Scaling:** Added `Pillow` (`PIL`) integration for clean wallpaper resizing to fit the desktop window, with a safe fallback when `Pillow` is not installed.
+- **Global Program Aliases (`run_app.py`, `quick.py`):**
+  - Moved `.program_aliases` from individual user home folders (`home/<user>/`) to a single shared system config at `config/.program_aliases`.
+  - Updated `quick -S` and `quick -R` in `QuickManager` to safely read, append, and remove entries in `config/.program_aliases` without newline or missing-file errors.
+  - Fixed an `IndexError` crash in `run_app.py` (`what_need_to_launch`) when attempting to run an uninstalled command, and migrated path handling to `pathlib.Path`.
+- **User Registration (`kernel/users.py`):**
+  - Automatically creates a personal `wallpapers/` folder inside `home/<username>/` whenever a new user is registered.
 
 ## Screenshots
 
 <img src="screenshots/console_1.png"/>
 <img src="screenshots/console_2.png"/>
 <img src="screenshots/console_3.jpg"/>
+<img src="screenshots/quickde_1.png"/>
+<img src="screenshots/quickde_2.png"/>
+<img src="screenshots/quickde_2.png"/>

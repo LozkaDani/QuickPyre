@@ -59,6 +59,8 @@ class User:
 
         user_home = HOME_DIR / self.username
         user_home.mkdir(parents=True, exist_ok=True)
+        wallpapers = user_home / "wallpapers"
+        wallpapers.mkdir(parents=True, exist_ok=True)
 
         print(f"User {self.username} registered successfully.")
         return True

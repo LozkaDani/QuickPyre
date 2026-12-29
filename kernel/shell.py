@@ -1,6 +1,7 @@
 #Наконец-то разделяю ядро и shell
 import os
 import getpass
+import sys
 from users import User
 from utils.colors import Colors
 try:
@@ -60,7 +61,7 @@ def update(): # обновляем хост, юзернейм и т.д
 def login_konsole():
     global usr_now
     login = input("Login: ")
-    password = getpass.getpass("Password: ") #getpass не показывает даже звездочками введенные символы.
+    password = getpass.getpass("Password: ") if sys.stdin.isatty() else input("Password: ")
 
     user = User(login, password, False)
     if user.login() == False:
@@ -75,7 +76,7 @@ def login_konsole():
 def registration():
     while True:
         login = input("Login: ")
-        password = getpass.getpass("Password: ")
+        password = getpass.getpass("Password: ") if sys.stdin.isatty() else input("Password: ")
 
         user = User(login, password, False)
         if login == "" or password == "":
